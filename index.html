@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Mental Health Prediction System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .instructions {
+            background-color: #eef2f7;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 20px;
+            border-left: 4px solid #0056b3;
+        }
+        .instructions ul {
+            margin: 5px 0 0 0;
+            padding-left: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        .result-box {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 15px;
+        }
+        .danger { background-color: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+        .safe { background-color: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>AI Student Well-being Predictor</h2>
+    
+    <!-- New Instructions Section -->
+    <div class="instructions">
+        <strong>💡 Quick Testing Guide:</strong>
+        <ul>
+            <li>To test <strong>LOW Risk:</strong> Set CGPA to 3.5 or higher and status to Unmarried.</li>
+            <li>To test <strong>HIGH Risk:</strong> Set CGPA to 1.5 or lower and status to Married.</li>
+        </ul>
+    </div>
+
+    <form id="predictForm">
+        <div class="form-group">
+            <label for="gender">Gender:</label>
+            <select id="gender" required>
+                <option value="0">Female</option>
+                <option value="1">Male</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="age">Age:</label>
+            <input type="number" id="age" min="15" max="40" value="23" required>
+        </div>
+
+        <div class="form-group">
+            <label for="year">Current Academic Year:</label>
+            <select id="year" required>
+                <option value="1">Year 1</option>
+                <option value="2">Year 2</option>
+                <option value="3">Year 3</option>
+                <option value="4">Year 4</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="cgpa">Current CGPA:</label>
+            <input type="number" id="cgpa" step="0.01" min="0" max="4" value="3.0" required>
+        </div>
+
+        <div class="form-group">
+            <label for="marital_status">Marital Status:</label>
+            <select id="marital_status" required>
+                <option value="0">Unmarried</option>
+                <option value="1">Married</option>
+            </select>
+        </div>
+
+        <button type="submit" id="submitBtn">Analyze Mental Health Risk</button>
+    </form>
+
+    <div class="results" id="resultsSection">
+        <!-- Default placeholders that update automatically -->
+        <div class="result-box safe" id="depressionResult"> Depression Risk: READY</div>
+        <div class="result-box safe" id="anxietyResult"> Anxiety Risk: READY</div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('predictForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const data = {
+            gender: document.getElementById('gender').value,
+            age: document.getElementById('age').value,
+            year: document.getElementById('year').value,
+            cgpa: document.getElementById('cgpa').value,
+            marital_status: document.getElementById('marital_status').value
+        };
+
+        try {
+            const response = await fetch('http://127.0.0.1:5000/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            
+            const depBox = document.getElementById('depressionResult');
+            const anxBox = document.getElementById('anxietyResult');
+
+            // Update Depression Display instantly
+            if(result.depression === "YES") {
+                depBox.innerText = "🚨 Depression Risk: HIGH";
+                depBox.className = "result-box danger";
+            } else {
+                depBox.innerText = "✅ Depression Risk: LOW";
+                depBox.className = "result-box safe";
+            }
+
+            // Update Anxiety Display instantly
+            if(result.anxiety === "YES") {
+                anxBox.innerText = "Anxiety Risk: HIGH";
+                anxBox.className = "result-box danger";
+            } else {
+                anxBox.innerText = "Anxiety Risk: LOW";
+                anxBox.className = "result-box safe";
+            }
+
+        } catch (error) {
+            alert('Error connecting to backend server. Make sure Flask app is running in terminal!');
+        }
+    });
+</script>
+
+</body>
+</html>
